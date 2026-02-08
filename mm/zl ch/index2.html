@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StockLogs</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg1:#070707; --bg2:#0f0f10;
+  --card:#0f0f12; --card2:#0b0b0e;
+  --border:#1f1f24; --muted:#a1a1aa;
+  --text:#f4f4f5; --accent:#00ffa6;
+  --accent2:#7c3aed; --danger:#ff4d6d;
+  --shadow: 0 18px 55px rgba(0,0,0,.55);
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,Arial;}
+body{
+  background: radial-gradient(1200px 700px at 20% 10%, rgba(124,58,237,.18), transparent 55%),
+              radial-gradient(900px 600px at 80% 20%, rgba(0,255,166,.12), transparent 55%),
+              linear-gradient(180deg,var(--bg1),var(--bg2));
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* Subtle stars */
+.stars{
+  position:fixed; inset:0; pointer-events:none; opacity:.55;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, rgba(255,255,255,.12), transparent 60%),
+    radial-gradient(2px 2px at 140px 90px, rgba(255,255,255,.10), transparent 60%),
+    radial-gradient(2px 2px at 260px 210px, rgba(255,255,255,.12), transparent 60%),
+    radial-gradient(2px 2px at 420px 160px, rgba(255,255,255,.08), transparent 60%),
+    radial-gradient(2px 2px at 560px 60px, rgba(255,255,255,.10), transparent 60%),
+    radial-gradient(2px 2px at 740px 240px, rgba(255,255,255,.10), transparent 60%),
+    radial-gradient(2px 2px at 920px 120px, rgba(255,255,255,.08), transparent 60%);
+  background-size: 1000px 420px;
+  animation: drift 22s linear infinite;
+}
+@keyframes drift{
+  0%{transform:translate3d(0,0,0)}
+  100%{transform:translate3d(-120px,40px,0)}
+}
+
+/* NAVIGATION */
+nav{
+  position:sticky; top:0; z-index:999;
+  display:flex; justify-content:space-between; align-items:center;
+  padding:16px 28px; background:rgba(10,10,12,.75);
+  backdrop-filter: blur(12px); border-bottom:1px solid rgba(255,255,255,.06);
+}
+.logo{display:flex; align-items:center; gap:10px; font-size:22px; font-weight:700; letter-spacing:.3px;}
+.logo-badge{
+  width:36px;height:36px;border-radius:12px;
+  background:linear-gradient(135deg, rgba(0,255,166,.25), rgba(124,58,237,.18));
+  border:1px solid rgba(255,255,255,.08);
+  box-shadow: 0 0 0 6px rgba(0,255,166,.04);
+  display:grid; place-items:center; position:relative; overflow:hidden;
+}
+.logo-badge:before{
+  content:""; position:absolute; inset:-30px;
+  background:conic-gradient(from 180deg, rgba(0,255,166,.35), rgba(124,58,237,.25), rgba(0,255,166,.35));
+  animation: spin 7s linear infinite; opacity:.55;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.logo-badge span{position:relative; font-weight:800; color:var(--accent); text-shadow: 0 0 18px rgba(0,255,166,.25);}
+.nav-links{display:flex; gap:22px; align-items:center;}
+.nav-links a{text-decoration:none; color:rgba(255,255,255,.72); font-weight:500; font-size:14px; padding:10px 12px; border-radius:12px; transition:.2s ease;}
+.nav-links a:hover{color:#fff; background:rgba(255,255,255,.04);}
+.nav-right{display:flex; align-items:center; gap:14px;}
+.pill{display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:999px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06); color:rgba(255,255,255,.75); font-size:13px;}
+.pill b{color:var(--accent);}
+.btn{border:none; cursor:pointer; border-radius:14px; padding:12px 14px; font-weight:600; transition:.18s ease;}
+.btn-primary{color:#07110c; background:linear-gradient(135deg, var(--accent), rgba(0,255,166,.65)); box-shadow: 0 12px 40px rgba(0,255,166,.12);}
+.btn-primary:hover{transform:translateY(-1px);filter:saturate(1.05);}
+
+/* HERO */
+.wrap{max-width:1200px;margin:0 auto;padding:0 22px;}
+header.hero{padding:56px 0 22px; position:relative;}
+.hero-grid{display:grid; grid-template-columns: 1.2fr .8fr; gap:22px; align-items:stretch;}
+.hero-card{background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.06); border-radius:26px; padding:28px; box-shadow: var(--shadow); overflow:hidden; position:relative;}
+.hero-card:before{content:""; position:absolute; inset:-2px; background:radial-gradient(600px 220px at 20% 20%, rgba(0,255,166,.12), transparent 60%), radial-gradient(520px 220px at 70% 40%, rgba(124,58,237,.14), transparent 60%); pointer-events:none;}
+.hero-card > *{position:relative;}
+.kicker{display:inline-flex; gap:10px; align-items:center; padding:8px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.06); background:rgba(255,255,255,.03); color:rgba(255,255,255,.75); font-size:13px; width:fit-content;}
+.dot{width:10px;height:10px;border-radius:999px; background:var(--accent); box-shadow:0 0 22px rgba(0,255,166,.35); animation:pulse 1.6s ease-in-out infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.65}}
+h1{font-size:56px;line-height:1.05;margin-top:14px;letter-spacing:-1px;}
+h1 .glow{color:var(--accent);text-shadow:0 0 35px rgba(0,255,166,.15);}
+.sub{margin-top:14px;color:rgba(255,255,255,.68);font-size:15px;line-height:1.65;max-width:62ch;}
+.hero-actions{margin-top:18px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;}
+.btn-ghost{background:rgba(255,255,255,.04); color:#fff; border:1px solid rgba(255,255,255,.06);}
+.btn-ghost:hover{transform:translateY(-1px);background:rgba(255,255,255,.06)}
+
+/* SIDE CARD */
+.side-card{display:flex; flex-direction:column; justify-content:space-between; gap:14px;}
+.mini{padding:18px; border-radius:22px; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06);}
+.mini h3{font-size:15px;margin-bottom:6px;}
+.mini p{color:rgba(255,255,255,.65); font-size:13px; line-height:1.55}
+.badge-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.badge{font-size:12px; padding:7px 10px; border-radius:999px; border:1px solid rgba(255,255,255,.06); background:rgba(255,255,255,.03); color:rgba(255,255,255,.72);}
+
+/* CONTROLS */
+.controls{display:flex; gap:14px; align-items:center; justify-content:space-between; margin:22px 0 10px; flex-wrap:wrap;}
+.search{flex:1; min-width:240px; display:flex; align-items:center; gap:10px; padding:14px 16px; border-radius:18px; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06);}
+.search input{width:100%; border:none; outline:none; background:transparent; color:#fff; font-size:14px;}
+.search input::placeholder{color:rgba(255,255,255,.45)}
+.select{min-width:190px; padding:12px 14px; border-radius:16px; border:1px solid rgba(255,255,255,.06); background:rgba(255,255,255,.03); color:rgba(255,255,255,.78); outline:none;}
+
+/* PRODUCTS */
+.products{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:18px; padding:10px 0 40px;}
+.card{background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015)); border:1px solid rgba(255,255,255,.06); border-radius:22px; padding:18px; box-shadow: 0 12px 45px rgba(0,0,0,.25); transition: transform .18s ease, border-color .18s ease; position:relative; overflow:hidden;}
+.card:hover{transform:translateY(-3px); border-color:rgba(0,255,166,.20);}
+.card:before{content:""; position:absolute; inset:-1px; background:radial-gradient(500px 140px at 30% 0%, rgba(0,255,166,.10), transparent 60%); opacity:0; transition:.2s ease; pointer-events:none;}
+.card:hover:before{opacity:1;}
+.top{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+.brand{width:100%; height:64px; display:flex; align-items:center; justify-content:flex-start; gap:12px;}
+.brand img{width:120px; height:40px; object-fit:contain; filter:brightness(1.15);}
+.chip{font-size:12px; padding:7px 10px; border-radius:999px; background:rgba(0,255,166,.08); border:1px solid rgba(0,255,166,.14); color:rgba(0,255,166,.92); white-space:nowrap;}
+.title{margin-top:8px; font-size:16px; font-weight:700; letter-spacing:.1px;}
+.desc{margin-top:6px; color:rgba(255,255,255,.62); font-size:13px; line-height:1.55; min-height:40px;}
+.row{display:flex; gap:10px; margin-top:12px; align-items:center;}
+.row select{flex:1; padding:14px 16px; border-radius:16px; border:1px solid rgba(255,255,255,.06); background:rgba(255,255,255,.03); color:#fff; outline:none; font-size:15px;}
+.row button{padding:14px 18px; border-radius:16px; border:none; background:linear-gradient(135deg, var(--accent), rgba(0,255,166,.70)); color:#07110c; cursor:pointer; font-weight:800; font-size:15px; min-width:120px; transition:.18s ease;}
+.row button:hover{transform:translateY(-1px);}
+
+/* POPUP */
+.popup{display:none; position:fixed; inset:0; background:rgba(0,0,0,.78); backdrop-filter: blur(10px); justify-content:center; align-items:center; z-index:2000; padding:20px; animation: fadeIn .16s ease;}
+@keyframes fadeIn{from{opacity:0} to{opacity:1}}
+.popup-box{width:min(520px, 96vw); background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:26px; padding:18px; box-shadow:0 40px 120px rgba(0,0,0,.65); transform: translateY(10px); animation: up .18s ease forwards; position:relative; overflow:hidden;}
+@keyframes up{to{transform:translateY(0)}}
+.popup-head{display:flex; justify-content:space-between; align-items:flex-start; gap:14px; padding:6px 6px 12px;}
+.popup-title{font-size:18px; font-weight:800; letter-spacing:.2px;}
+.popup-sub{margin-top:4px; color:rgba(255,255,255,.65); font-size:13px; line-height:1.55;}
+.x{width:42px;height:42px; border-radius:14px; border:1px solid rgba(255,255,255,.08); background:rgba(255,255,255,.03); cursor:pointer; color:#fff; font-size:18px; display:grid; place-items:center; transition:.15s ease;}
+.x:hover{background:rgba(255,255,255,.06); transform:translateY(-1px);}
+.popup-grid{display:grid; grid-template-columns: 1.1fr .9fr; gap:14px; padding:6px;}
+.panel{border-radius:20px; background:rgba(0,0,0,.22); border:1px solid rgba(255,255,255,.06); padding:14px;}
+.label{color:rgba(255,255,255,.6); font-size:12px;margin-bottom:6px;}
+.input{width:100%; padding:12px 12px; border-radius:16px; border:1px solid rgba(255,255,255,.06); background:rgba(255,255,255,.03); color:#fff; outline:none;}
+.summary{display:flex; flex-direction:column; gap:10px;}
+.line{display:flex; justify-content:space-between; gap:10px; font-size:13px; color:rgba(255,255,255,.68);}
+.line b{color:#fff;}
+.cta{margin-top:12px; display:flex; gap:10px;}
+.btn-dark{background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06); color:#fff;}
+.btn-dark:hover{background:rgba(255,255,255,.06);}
+.btn-buy{background:linear-gradient(135deg, var(--accent), rgba(0,255,166,.70)); border:none; color:#07110c;}
+.btn-buy:hover{transform:translateY(-1px);}
+.note{margin-top:10px; color:rgba(255,255,255,.55); font-size:12px; line-height:1.55;}
+
+/* FOOTER */
+footer{padding:24px 0 34px; border-top:1px solid rgba(255,255,255,.06); color:rgba(255,255,255,.45); text-align:center; font-size:13px;}
+
+/* Responsive */
+@media (max-width:920px){.hero-grid{grid-template-columns:1fr;} h1{font-size:44px;} .popup-grid{grid-template-columns:1fr;}}
+@media (max-width:520px){nav{padding:14px 16px;} .nav-links{display:none;} h1{font-size:38px;}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important; transition:none !important} .stars{display:none}}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+
+<nav>
+  <div class="logo">
+    <div class="logo-badge"><span>S</span></div>
+    StockLogs
+  </div>
+  <div class="nav-links">
+    <a href="#home">Home</a>
+    <a href="#products">Products</a>
+    <a href="#support">Support</a>
+  </div>
+  <div class="nav-right">
+    <div class="pill">Warranty: <b>3h</b></div>
+    <button class="btn btn-primary" onclick="alert('Welcome!')">Sign Up</button>
+  </div>
+</nav>
+
+<header class="hero wrap" id="home">
+  <div class="hero-grid">
+    <div class="hero-card">
+      <span class="kicker"><div class="dot"></div> Hot Deals</span>
+      <h1>StockLogs <span class="glow">Premium</span></h1>
+      <p class="sub">Find the latest accounts with points, gift cards and balances for PayPal, Zalando, McDonalds, Amazon, Payback and more. Secure, fast, and easy to claim.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="alert('Buy now!')">Get Started</button>
+        <button class="btn btn-ghost" onclick="alert('Learn more')">Learn More</button>
+      </div>
+    </div>
+    <div class="side-card">
+      <div class="mini">
+        <h3>Available Platforms</h3>
+        <div class="badge-row">
+          <span class="badge">PayPal</span>
+          <span class="badge">Zalando</span>
+          <span class="badge">Netflix</span>
+          <span class="badge">Amazon</span>
+          <span class="badge">McDonalds</span>
+          <span class="badge">Payback</span>
+        </div>
+      </div>
+      <div class="mini">
+        <h3>Statistics</h3>
+        <div class="badge-row">
+          <span class="badge">1200+ Active Users</span>
+          <span class="badge">500+ Daily Claims</span>
+          <span class="badge">98% Success Rate</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="wrap" id="products">
+  <div class="controls">
+    <div class="search"><input type="text" placeholder="Search accounts..."></div>
+    <select class="select">
+      <option>All Platforms</option>
+      <option>PayPal</option>
+      <option>Zalando</option>
+      <option>Amazon</option>
+      <option>Netflix</option>
+    </select>
+  </div>
+
+  <div class="products">
+    <!-- EXAMPLE CARD -->
+    <div class="card">
+      <div class="top">
+        <div class="brand"><img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg" alt="PayPal"></div>
+        <div class="chip">Balance: $25</div>
+      </div>
+      <div class="title">PayPal Account</div>
+      <div class="desc">Verified account with $25 balance, ready to use.</div>
+      <div class="row">
+        <select>
+          <option>Email + Telegram</option>
+          <option>Email Only</option>
+        </select>
+        <button onclick="openPopup('PayPal Account', 25)">Buy</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="top">
+        <div class="brand"><img src="https://upload.wikimedia.org/wikipedia/commons/7/70/Zalando-Logo.svg" alt="Zalando"></div>
+        <div class="chip">Points: 50 B</div>
+      </div>
+      <div class="title">Zalando Account</div>
+      <div class="desc">Account with 50 points ready to redeem for deals.</div>
+      <div class="row">
+        <select>
+          <option>Email + Telegram</option>
+          <option>Email Only</option>
+        </select>
+        <button onclick="openPopup('Zalando Account', 50)">Buy</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="popup" id="popup">
+  <div class="popup-box">
+    <div class="popup-head">
+      <div>
+        <div class="popup-title" id="popup-title">Account</div>
+        <div class="popup-sub" id="popup-sub">Details</div>
+      </div>
+      <div class="x" onclick="closePopup()">×</div>
+    </div>
+    <div class="popup-grid">
+      <div class="panel">
+        <label class="label">Email</label>
+        <input type="text" class="input" placeholder="user@example.com">
+      </div>
+      <div class="panel">
+        <label class="label">Telegram</label>
+        <input type="text" class="input" placeholder="@username">
+      </div>
+    </div>
+    <div class="cta">
+      <button class="btn btn-buy">Buy Now</button>
+      <button class="btn btn-dark" onclick="closePopup()">Cancel</button>
+    </div>
+    <p class="note">All accounts are virtual. Make sure to follow instructions.</p>
+  </div>
+</div>
+
+<footer>
+  &copy; 2026 StockLogs. All rights reserved.
+</footer>
+
+<script>
+function openPopup(title, value){
+  document.getElementById('popup-title').innerText = title;
+  document.getElementById('popup-sub').innerText = 'Value: ' + value;
+  document.getElementById('popup').style.display = 'flex';
+}
+function closePopup(){
+  document.getElementById('popup').style.display = 'none';
+}
+</script>
+</body>
+</html>

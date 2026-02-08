@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StockLogs</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg1:#070707;
+      --bg2:#0f0f10;
+      --card:#0f0f12;
+      --card2:#0b0b0e;
+      --border:#1f1f24;
+      --muted:#a1a1aa;
+      --text:#f4f4f5;
+      --accent:#00ffa6;
+      --accent2:#7c3aed;
+      --danger:#ff4d6d;
+      --shadow: 0 18px 55px rgba(0,0,0,.55);
+    }
+
+    *{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,Arial;}
+
+    body{
+      background: radial-gradient(1200px 700px at 20% 10%, rgba(124,58,237,.18), transparent 55%),
+                  radial-gradient(900px 600px at 80% 20%, rgba(0,255,166,.12), transparent 55%),
+                  linear-gradient(180deg,var(--bg1),var(--bg2));
+      color:var(--text);
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+
+    /* Subtle star particles */
+    .stars{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.55;
+      background-image:
+        radial-gradient(2px 2px at 20px 30px, rgba(255,255,255,.12), transparent 60%),
+        radial-gradient(2px 2px at 140px 90px, rgba(255,255,255,.10), transparent 60%),
+        radial-gradient(2px 2px at 260px 210px, rgba(255,255,255,.12), transparent 60%),
+        radial-gradient(2px 2px at 420px 160px, rgba(255,255,255,.08), transparent 60%),
+        radial-gradient(2px 2px at 560px 60px, rgba(255,255,255,.10), transparent 60%),
+        radial-gradient(2px 2px at 740px 240px, rgba(255,255,255,.10), transparent 60%),
+        radial-gradient(2px 2px at 920px 120px, rgba(255,255,255,.08), transparent 60%);
+      background-size: 1000px 420px;
+      animation: drift 22s linear infinite;
+    }
+    @keyframes drift{
+      0%{transform:translate3d(0,0,0)}
+      100%{transform:translate3d(-120px,40px,0)}
+    }
+
+    /* NAV */
+    nav{
+      position:sticky;
+      top:0;
+      z-index:999;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:16px 28px;
+      background:rgba(10,10,12,.75);
+      backdrop-filter: blur(12px);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+
+    .logo{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-size:22px;
+      font-weight:700;
+      letter-spacing:.3px;
+    }
+
+    .logo-badge{
+      width:36px;height:36px;
+      border-radius:12px;
+      background:linear-gradient(135deg, rgba(0,255,166,.25), rgba(124,58,237,.18));
+      border:1px solid rgba(255,255,255,.08);
+      box-shadow: 0 0 0 6px rgba(0,255,166,.04);
+      display:grid;
+      place-items:center;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .logo-badge:before{
+      content:"";
+      position:absolute;
+      inset:-30px;
+      background:conic-gradient(from 180deg, rgba(0,255,166,.35), rgba(124,58,237,.25), rgba(0,255,166,.35));
+      animation: spin 7s linear infinite;
+      opacity:.55;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    .logo-badge span{
+      position:relative;
+      font-weight:800;
+      color:var(--accent);
+      text-shadow: 0 0 18px rgba(0,255,166,.25);
+    }
+
+    .nav-links{
+      display:flex;
+      gap:22px;
+      align-items:center;
+    }
+
+    .nav-links a{
+      text-decoration:none;
+      color:rgba(255,255,255,.72);
+      font-weight:500;
+      font-size:14px;
+      transition: .2s ease;
+      padding:10px 12px;
+      border-radius:12px;
+    }
+
+    .nav-links a:hover{
+      color:#fff;
+      background:rgba(255,255,255,.04);
+    }
+
+    .nav-right{
+      display:flex;
+      align-items:center;
+      gap:14px;
+    }
+
+    .pill{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 14px;
+      border-radius:999px;
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.06);
+      color:rgba(255,255,255,.75);
+      font-size:13px;
+    }
+
+    .pill b{color:var(--accent)}
+
+    .btn{
+      border:none;
+      cursor:pointer;
+      border-radius:14px;
+      padding:12px 14px;
+      font-weight:600;
+      transition:.18s ease;
+    }
+
+    .btn-primary{
+      color:#07110c;
+      background:linear-gradient(135deg, var(--accent), rgba(0,255,166,.65));
+      box-shadow: 0 12px 40px rgba(0,255,166,.12);
+    }
+
+    .btn-primary:hover{transform:translateY(-1px);filter:saturate(1.05)}
+
+    /* HERO */
+    .wrap{max-width:1200px;margin:0 auto;padding:0 22px;}
+
+    header.hero{
+      padding:56px 0 22px;
+      position:relative;
+    }
+
+    .hero-grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:22px;
+      align-items:stretch;
+    }
+
+    .hero-card{
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:26px;
+      padding:28px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+
+    .hero-card:before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background:radial-gradient(600px 220px at 20% 20%, rgba(0,255,166,.12), transparent 60%),
+                 radial-gradient(520px 220px at 70% 40%, rgba(124,58,237,.14), transparent 60%);
+      pointer-events:none;
+    }
+
+    .hero-card > *{position:relative;}
+
+    .kicker{
+      display:inline-flex;
+      gap:10px;
+      align-items:center;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.06);
+      background:rgba(255,255,255,.03);
+      color:rgba(255,255,255,.75);
+      font-size:13px;
+      width:fit-content;
+    }
+
+    .dot{
+      width:10px;height:10px;border-radius:999px;
+      background:var(--accent);
+      box-shadow:0 0 22px rgba(0,255,166,.35);
+      animation:pulse 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pulse{
+      0%,100%{transform:scale(1);opacity:1}
+      50%{transform:scale(1.35);opacity:.65}
+    }
+
+    h1{
+      font-size:56px;
+      line-height:1.05;
+      margin-top:14px;
+      letter-spacing:-1px;
+    }
+
+    h1 .glow{
+      color:var(--accent);
+      text-shadow:0 0 35px rgba(0,255,166,.15);
+    }
+
+    .sub{
+      margin-top:14px;
+      color:rgba(255,255,255,.68);
+      font-size:15px;
+      line-height:1.65;
+      max-width:62ch;
+    }
+
+    .hero-actions{
+      margin-top:18px;
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .btn-ghost{
+      background:rgba(255,255,255,.04);
+      color:#fff;
+      border:1px solid rgba(255,255,255,.06);
+    }
+    .btn-ghost:hover{transform:translateY(-1px);background:rgba(255,255,255,.06)}
+
+    /* Side card */
+    .side-card{
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      gap:14px;
+    }
+
+    .mini{
+      padding:18px;
+      border-radius:22px;
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.06);
+    }
+
+    .mini h3{font-size:15px;margin-bottom:6px;}
+    .mini p{color:rgba(255,255,255,.65);font-size:13px;line-height:1.55}
+
+    .badge-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+
+    .badge{
+      font-size:12px;
+      padding:7px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.06);
+      background:rgba(255,255,255,.03);
+      color:rgba(255,255,255,.72);
+    }
+
+    /* Controls */
+    .controls{
+      display:flex;
+      gap:14px;
+      align-items:center;
+      justify-content:space-between;
+      margin:22px 0 10px;
+      flex-wrap:wrap;
+    }
+
+    .search{
+      flex:1;
+      min-width:240px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:14px 16px;
+      border-radius:18px;
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.06);
+    }
+
+    .search input{
+      width:100%;
+      border:none;
+      outline:none;
+      background:transparent;
+      color:#fff;
+      font-size:14px;
+    }
+
+    .search input::placeholder{color:rgba(255,255,255,.45)}
+
+    .select{
+      min-width:190px;
+      padding:12px 14px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.06);
+      background:rgba(255,255,255,.03);
+      color:rgba(255,255,255,.78);
+      outline:none;
+    }
+
+    /* PRODUCTS */
+    .products{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+      gap:18px;
+      padding:10px 0 40px;
+    }
+
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:22px;
+      padding:18px;
+      box-shadow: 0 12px 45px rgba(0,0,0,.25);
+      transition: transform .18s ease, border-color .18s ease;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .card:hover{
+      transform:translateY(-3px);
+      border-color:rgba(0,255,166,.20);
+    }
+
+    .card:before{
+      content:"";
+      position:absolute;
+      inset:-1px;
+      background:radial-gradient(500px 140px at 30% 0%, rgba(0,255,166,.10), transparent 60%);
+      opacity:0;
+      transition:.2s ease;
+      pointer-events:none;
+    }
+    .card:hover:before{opacity:1}
+
+    .top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+
+    .brand{
+      width:100%;
+      height:64px;
+      display:flex;
+      align-items:center;
+      justify-content:flex-start;
+      gap:12px;
+    }
+
+    .brand img{
+      width:120px;
+      height:40px;
+      object-fit:contain;
+      filter:brightness(1.15);
+    }
+
+    .chip{
+      font-size:12px;
+      padding:7px 10px;
+      border-radius:999px;
+      background:rgba(0,255,166,.08);
+      border:1px solid rgba(0,255,166,.14);
+      color:rgba(0,255,166,.92);
+      white-space:nowrap;
+    }
+
+    .title{
+      margin-top:8px;
+      font-size:16px;
+      font-weight:700;
+      letter-spacing:.1px;
+    }
+
+    .desc{
+      margin-top:6px;
+      color:rgba(255,255,255,.62);
+      font-size:13px;
+      line-height:1.55;
+      min-height:40px;
+    }
+
+    .row{
+      display:flex;
+      gap:10px;
+      margin-top:12px;
+      align-items:center;
+    }
+
+    .row select{
+      flex:1;
+      padding:11px 12px;
+      border-radius:14px;
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.06);
+      color:#fff;
+      outline:none;
+    }
+
+    .row button{
+      padding:11px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.06);
+      background:rgba(255,255,255,.04);
+      color:#fff;
+      cursor:pointer;
+      font-weight:700;
+      transition:.18s ease;
+      min-width:94px;
+    }
+
+    .row button:hover{transform:translateY(-1px);background:rgba(255,255,255,.06)}
+
+    .fine{
+      margin-top:10px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      color:rgba(255,255,255,.55);
+      font-size:12px;
+    }
+
+    .fine b{color:rgba(255,255,255,.75)}
+
+    /* POPUP */
+    .popup{
+      display:none;
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.78);
+      backdrop-filter: blur(10px);
+      justify-content:center;
+      align-items:center;
+      z-index:2000;
+      padding:20px;
+      animation: fadeIn .16s ease;
+    }
+
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+    .popup-box{
+      width:min(520px, 96vw);
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:26px;
+      padding:18px;
+      box-shadow: 0 40px 120px rgba(0,0,0,.65);
+      transform: translateY(10px);
+      animation: up .18s ease forwards;
+      position:relative;
+      overflow:hidden;
+    }
+
+    @keyframes up{to{transform:translateY(0)}}
+
+    .popup-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:14px;
+      padding:6px 6px 12px;
+    }
+
+    .popup-title{
+      font-size:18px;
+      font-weight:800;
+      letter-spacing:.2px;
+    }
+
+    .popup-sub{
+      margin-top:4px;
+      color:rgba(255,255,255,.65);
+      font-size:13px;
+      line-height:1.55;
+    }
+
+    .x{
+      width:42px;height:42px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.03);
+      cursor:pointer;
+      color:#fff;
+      font-size:18px;
+      display:grid;
+      place-items:center;
+      transition:.15s ease;
+    }
+
+    .x:hover{background:rgba(255,255,255,.06);transform:translateY(-1px)}
+
+    .popup-grid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:14px;
+      padding:6px;
+    }
+
+    .panel{
+      border-radius:20px;
+      background:rgba(0,0,0,.22);
+      border:1px solid rgba(255,255,255,.06);
+      padding:14px;
+    }
+
+    .label{color:rgba(255,255,255,.6);font-size:12px;margin-bottom:6px}
+
+    .input{
+      width:100%;
+      padding:12px 12px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.06);
+      background:rgba(255,255,255,.03);
+      color:#fff;
+      outline:none;
+    }
+
+    .summary{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .line{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      font-size:13px;
+      color:rgba(255,255,255,.68);
+    }
+
+    .line b{color:#fff}
+
+    .cta{
+      margin-top:12px;
+      display:flex;
+      gap:10px;
+    }
+
+    .cta button{
+      flex:1;
+      padding:13px 14px;
+      border-radius:16px;
+      font-weight:800;
+    }
+
+    .btn-dark{
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.06);
+      color:#fff;
+    }
+
+    .btn-dark:hover{background:rgba(255,255,255,.06)}
+
+    .btn-buy{
+      background:linear-gradient(135deg, var(--accent), rgba(0,255,166,.70));
+      border:none;
+      color:#07110c;
+    }
+
+    .btn-buy:hover{transform:translateY(-1px)}
+
+    .note{
+      margin-top:10px;
+      color:rgba(255,255,255,.55);
+      font-size:12px;
+      line-height:1.55;
+    }
+
+    /* FOOTER */
+    footer{
+      padding:24px 0 34px;
+      border-top:1px solid rgba(255,255,255,.06);
+      color:rgba(255,255,255,.45);
+      text-align:center;
+      font-size:13px;
+    }
+
+    /* Responsive */
+    @media (max-width: 920px){
+      .hero-grid{grid-template-columns:1fr;}
+      h1{font-size:44px;}
+      .popup-grid{grid-template-columns:1fr;}
+    }
+
+    @media (max-width: 520px){
+      nav{padding:14px 16px;}
+      .nav-links{display:none;}
+      h1{font-size:38px;}
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce){
+      *{animation:none !important;transition:none !important}
+      .stars{display:none}
+    }
+    /* Fix dropdown - să nu fie alb */
+select{
+  background-color: rgba(255,255,255,.06) !important;
+  color: white !important;
+  border: 1px solid rgba(255,255,255,.10) !important;
+}
+
+/* Opțiunile din dropdown */
+select option{
+  background-color: #0f0f12 !important;
+  color: white !important;
+}
+.card .logo img{
+  width: 120px !important;
+  height: 44px !important;
+  object-fit: contain !important;
+  display: block !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+.card .logo{
+  height: 52px !important;
+  display:flex !important;
+  align-items:center !important;
+  gap:10px !important;
+}
+
+
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+
+  <nav>
+    <div class="logo">
+      <div class="logo-badge"><span>S</span></div>
+      StockLogs
+    </div>
+
+    <div class="nav-links">
+      <a href="#home">Home</a>
+      <a href="#products">Products</a>
+      <a href="#support">Support</a>
+    </div>
+
+    <div class="nav-right">
+      <div class="pill">Warranty: <b>3h</b></div>
+      <button class="btn btn-primary" onclick="openSupport()">Telegram</button>
+    </div>
+  </nav>
+
+  <div class="wrap" id="home">
+    <header class="hero">
+      <div class="hero-grid">
+        <div class="hero-card">
+          <div class="kicker"><span class="dot"></span> Instant delivery • Restock ready • Proof-based warranty</div>
+          <h1>STOCK<span class="glow">LOGS</span></h1>
+          <p class="sub">
+            Clean UI, fast checkout, and clear rules. Choose a product, pick the range, and continue to checkout.
+            Warranty is <b>3 hours after restock</b> (video proof required).
+          </p>
+
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Browse products</button>
+            <button class="btn btn-ghost" onclick="openRules()">Rules / Warranty</button>
+          </div>
+        </div>
+
+        <div class="side-card">
+          <div class="mini">
+            <h3>Quick info</h3>
+            <p>
+              Replacement only for <b>invalid</b> or <b>blocked</b> accounts.
+              If you logged in successfully, it is considered working.
+            </p>
+            <div class="badge-row">
+              <span class="badge">3h warranty</span>
+              <span class="badge">Video proof</span>
+              <span class="badge">No DM guarantee</span>
+            </div>
+          </div>
+
+          <div class="mini">
+            <h3>Support</h3>
+            <p>Open Telegram for payment + delivery.</p>
+            <div class="badge-row">
+              <span class="badge">@gr1zzlylogs</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="search">
+          <span style="opacity:.6">🔎</span>
+          <input type="text" id="searchInput" placeholder="Search products..." autocomplete="off" />
+        </div>
+
+        <select id="sort" class="select">
+          <option value="featured">Sort: Featured</option>
+          <option value="az">Sort: A → Z</option>
+          <option value="za">Sort: Z → A</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- PRODUCTS GRID -->
+    <section id="products" class="products">
+
+      <!-- ZALANDO -->
+      <div class="card" data-name="Zalando" data-featured="1">
+        <div class="top">
+          <div class="brand">
+            <img alt="Zalando" src="https://upload.wikimedia.org/wikipedia/commons/0/0b/Zalando_logo.svg" />
+          </div>
+          <span class="chip">EU</span>
+        </div>
+
+        <div class="title">Zalando w/ Balance</div>
+        <div class="desc">
+          Login works best with <b>German IP</b>. Some accounts work worldwide, but delivery should be in Germany.
+        </div>
+
+        <div class="row">
+          <select id="opt1">
+            <option>25-50€Price:10€</option>
+            <option>50-70€Price:20€</option>
+            <option>70-100€Price:30€</option>
+            <option>100-150€Price:50€</option>
+            <option>150-200€Price:70€</option>
+            <option>250-300€Price:100€</option>
+            <option>300€+Price:150€</option>
+          </select>
+          <button onclick="buy('Zalando w/ Balance','opt1')">Buy</button>
+        </div>
+
+        <div class="fine">
+          <span>Replacement: <b>invalid / blocked only</b></span>
+          <span>Warranty: <b>3h</b></span>
+        </div>
+      </div>
+
+      <!-- PAYPAL -->
+      <div class="card" data-name="PayPal" data-featured="1">
+        <div class="top">
+          <div class="brand">
+            <img alt="PayPal" src="https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg" />
+          </div>
+          <span class="chip">Fast</span>
+        </div>
+
+        <div class="title">PayPal Logs</div>
+        <div class="desc">
+          3h warranty after restock. <b>Video proof required</b>. If you get in, it is working.
+        </div>
+
+        <div class="row">
+          <select id="opt2">
+            <option>50-100€-Price:10€</option>
+            <option>150-300€-Price:20€</option>
+            <option>500-1000€-Price:50€</option>
+            <option>1000-5000€-Price:100€</option>
+
+          </select>
+          <button onclick="buy('PayPal Logs','opt2')">Buy</button>
+        </div>
+
+        <div class="fine">
+          <span>No guarantee for <b>DM unlinked</b></span>
+          <span>Warranty: <b>3h</b></span>
+        </div>
+      </div>
+
+      <!-- MCDONALDS -->
+      <div class="card" data-name="McDonalds" data-featured="0">
+        <div class="top">
+          <div class="brand">
+            <img alt="McDonalds" src="https://upload.wikimedia.org/wikipedia/commons/4/4b/McDonald%27s_logo.svg" />
+          </div>
+          <span class="chip">Points</span>
+        </div>
+
+        <div class="title">McDonalds Points</div>
+        <div class="desc">
+          Points are usable in the app. Replacement available for <b>invalid / blocked</b> accounts within 3h.
+        </div>
+
+        <div class="row">
+          <select id="opt3">
+            <option>1000-2000-Price:5€</option>
+            <option>2000-5000-Price:10€</option>
+            <option>5000-10000-Price:15€</option>
+
+          </select>
+          <button onclick="buy('McDonalds Points','opt3')">Buy</button>
+        </div>
+
+        <div class="fine">
+          <span>Replacement: <b>invalid / blocked</b></span>
+          <span>Warranty: <b>3h</b></span>
+        </div>
+      </div>
+
+      <!-- PAYBACK -->
+      <div class="card" data-name="Payback" data-featured="0">
+        <div class="top">
+          <div class="brand">
+             <img alt="Payback" src="c:\Users\User\Downloads\zl ch\payback.png">
+
+
+          </div>
+          <span class="chip">DE</span>
+        </div>
+
+        <div class="title">Payback.de</div>
+        <div class="desc">
+          3h warranty after restock. Video proof required for replacement.
+        </div>
+
+        <div class="row">
+          <select id="opt4">
+            <option>5000+-Price:10€</option>
+            <option>10000+Price:18€</option>
+            <option>20000+-Price:30€</option>
+            <option>30000+-Price:60€</option>
+            <option>50000+Price:85€</option>
+            <option>70000+-Price:100€</option>
+            <option>100000+-Price:130€</option>
+          </select>
+          <button onclick="buy('Payback.de','opt4')">Buy</button>
+        </div>
+
+        <div class="fine">
+          <span>No guarantee for <b>DM unlinked</b></span>
+          <span>Warranty: <b>3h</b></span>
+        </div>
+      </div>
+
+      <!-- CASHAPP -->
+      <div class="card" data-name="CashApp" data-featured="0">
+        <div class="top">
+          <div class="brand">
+            <img alt="CashApp" src="https://upload.wikimedia.org/wikipedia/commons/c/c5/Square_Cash_app_logo.svg" />
+          </div>
+          <span class="chip">EU</span>
+        </div>
+
+        <div class="title">CashApp Logs</div>
+        <div class="desc">
+          Replacement for <b>invalid / blocked</b> accounts only. Warranty window: <b>3 hours</b>.
+        </div>
+
+        <div class="row">
+          <select id="opt5">
+            <option>50-100€-Price:10€</option>
+            <option>150-300€-Price:20€</option>
+            <option>500-1000€-Price:50€</option>
+            <option>1000-5000€-Price:100€</option>
+
+          </select>
+          <button onclick="buy('CashApp Logs','opt5')">Buy</button>
+        </div>
+
+        <div class="fine">
+          <span>Record before login</span>
+          <span>Warranty: <b>3h</b></span>
+        </div>
+      </div>
+
+      <!-- AMAZON -->
+      <div class="card" data-name="Amazon" data-featured="0">
+        <div class="top">
+          <div class="brand">
+            <img alt="Amazon" src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" />
+          </div>
+          <span class="chip">Global</span>
+        </div>
+
+        <div class="title">Amazon Logs</div>
+        <div class="desc">
+          We replace only <b>invalid</b> or <b>blocked</b> accounts. Working accounts are not refundable.
+        </div>
+
+        <div class="row">
+          <select id="opt6">
+            <option>30€-Price:5€</option>
+            <option>50€-Price:7€</option>
+            <option>100€-Price:10€</option>
+            <option>150€-Price:15€</option>           
+            <option>200€-Price:20€</option>
+          </select>
+          <button onclick="buy('Amazon Logs','opt6')">Buy</button>
+        </div>
+
+        <div class="fine">
+          <span>Replacement: <b>invalid / blocked</b></span>
+          <span>Warranty: <b>3h</b></span>
+        </div>
+      </div>
+
+    </section>
+
+    <section id="support" style="padding-bottom:34px">
+      <div class="hero-card" style="padding:22px">
+        <div class="kicker"><span class="dot"></span> Support & Checkout</div>
+        <h2 style="margin-top:12px;font-size:26px">Need help?</h2>
+        <p class="sub" style="max-width:80ch">
+          Checkout is done through Telegram. Click the button below, send the product name + range, and you will get payment details.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="openSupport()">Open Telegram</button>
+          <button class="btn btn-ghost" onclick="openRules()">Read warranty rules</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>© 2026 StockLogs</footer>
+  </div>
+
+  <!-- POPUP -->
+  <div class="popup" id="popup" onclick="closePopup(event)">
+    <div class="popup-box">
+      <div class="popup-head">
+        <div>
+          <div class="popup-title" id="productName">Product</div>
+          <div class="popup-sub" id="priceChosen">Range</div>
+        </div>
+        <button class="x" onclick="hidePopup()">✕</button>
+      </div>
+
+      <div class="popup-grid">
+        <div class="panel">
+          <div class="label">Email Address</div>
+          <input class="input" type="email" id="email" placeholder="your@email.com" />
+
+          <div class="note">
+            Warranty is <b>3 hours after restock</b>. Video proof is required for replacement.
+            Replacement only for <b>invalid</b> or <b>blocked</b> accounts.
+          </div>
+        </div>
+
+        <div class="panel summary">
+          <div class="line"><span>Payment</span><b>Telegram</b></div>
+          <div class="line"><span>Delivery</span><b>Instant</b></div>
+          <div class="line"><span>Warranty</span><b>3 hours</b></div>
+          <div class="line"><span>Support</span><b>@gr1zzlylogs</b></div>
+
+          <div class="cta">
+            <button class="btn btn-dark" onclick="hidePopup()">Back</button>
+            <button class="btn btn-buy" onclick="goTelegram()">Continue</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RULES POPUP -->
+  <div class="popup" id="rules" onclick="closeRules(event)">
+    <div class="popup-box">
+      <div class="popup-head">
+        <div>
+          <div class="popup-title">Rules / Warranty</div>
+          <div class="popup-sub">Read before purchase</div>
+        </div>
+        <button class="x" onclick="hideRules()">✕</button>
+      </div>
+
+      <div class="panel" style="margin:6px">
+        <div style="display:grid;gap:10px;color:rgba(255,255,255,.75);font-size:13px;line-height:1.6">
+          <div>• Warranty window: <b>3 hours after restock</b>.</div>
+          <div>• Replacement requires <b>video proof</b> (record before login).</div>
+          <div>• We replace only <b>invalid</b> or <b>blocked</b> accounts.</div>
+          <div>• No guarantee for <b>DM Unlinked</b> or anything else besides validity.</div>
+          <div>• If you successfully logged in, the account is considered <b>working</b>.</div>
+        </div>
+      </div>
+
+      <div class="cta" style="padding:6px">
+        <button class="btn btn-dark" onclick="hideRules()">Close</button>
+        <button class="btn btn-buy" onclick="openSupport()">Open Telegram</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TELEGRAM = "https://t.me/gr1zzlylogs";
+
+    function openSupport(){
+      window.open(TELEGRAM, "_blank");
+    }
+
+    function openRules(){
+      document.getElementById("rules").style.display = "flex";
+    }
+
+    function hideRules(){
+      document.getElementById("rules").style.display = "none";
+    }
+
+    function closeRules(e){
+      if(e.target.id === "rules") hideRules();
+    }
+
+    function buy(product,opt){
+      const price = document.getElementById(opt).value;
+      document.getElementById("popup").style.display = "flex";
+      document.getElementById("productName").innerText = product;
+      document.getElementById("priceChosen").innerText = "Selected range: " + price;
+
+      // Save selection for Telegram message
+      window.__selected = { product, price };
+    }
+
+    function hidePopup(){
+      document.getElementById("popup").style.display = "none";
+    }
+
+    function closePopup(e){
+      if(e.target.id === "popup") hidePopup();
+    }
+
+    function goTelegram(){
+      const email = document.getElementById("email").value.trim();
+      const s = window.__selected || { product:"Product", price:"Range" };
+
+      // Optional prefilled message
+      const msg = encodeURIComponent(
+        "Order: " + s.product + "\n" +
+        "Range: " + s.price + "\n" +
+        (email ? ("Email: " + email + "\n") : "") +
+        "Warranty: 3h (video proof required)"
+      );
+
+      window.open(TELEGRAM + "?text=" + msg, "_blank");
+    }
+
+    // Search filter
+    const searchInput = document.getElementById("searchInput");
+    const cards = Array.from(document.querySelectorAll(".card"));
+
+    searchInput.addEventListener("input", () => {
+      const filter = searchInput.value.toLowerCase().trim();
+      cards.forEach(card => {
+        const name = (card.dataset.name || "").toLowerCase();
+        const text = card.innerText.toLowerCase();
+        card.style.display = (name.includes(filter) || text.includes(filter)) ? "block" : "none";
+      });
+    });
+
+    // Sort
+    const sort = document.getElementById("sort");
+    const products = document.getElementById("products");
+
+    sort.addEventListener("change", () => {
+      const v = sort.value;
+      const sorted = [...cards].sort((a,b)=>{
+        if(v === "featured"){
+          return (Number(b.dataset.featured||0) - Number(a.dataset.featured||0));
+        }
+        if(v === "az"){
+          return (a.dataset.name||"").localeCompare(b.dataset.name||"");
+        }
+        if(v === "za"){
+          return (b.dataset.name||"").localeCompare(a.dataset.name||"");
+        }
+        return 0;
+      });
+
+      sorted.forEach(el => products.appendChild(el));
+    });
+
+    // ESC to close
+    window.addEventListener("keydown", (e)=>{
+      if(e.key === "Escape"){
+        hidePopup();
+        hideRules();
+      }
+    });
+  </script>
+</body>
+</html>
